@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wellness App Asset Generator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .icon-preview {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border: 8px solid white;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+        .icon-heart {
+            position: absolute;
+            bottom: 40px;
+            font-size: 60px;
+            color: white;
+            opacity: 0.9;
+        }
+        .icon-star {
+            position: absolute;
+            top: 40px;
+            font-size: 60px;
+            color: white;
+            opacity: 0.9;
+        }
+        .instructions {
+            background: #e9ecef;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .download-btn {
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        .download-btn:hover {
+            background: #0056b3;
+        }
+        canvas {
+            border: 1px solid #ddd;
+            margin: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Wellness App Asset Generator</h1>
+        
+        <div class="icon-preview">
+            <div class="icon-star">⭐</div>
+            <div class="icon-heart">❤️</div>
+        </div>
+        
+        <div class="instructions">
+            <h3>Asset Requirements:</h3>
+            <ul>
+                <li><strong>icon.png</strong> - 1024x1024 (main app icon)</li>
+                <li><strong>icon@2x.png</strong> - 2048x2048 (high DPI)</li>
+                <li><strong>icon@3x.png</strong> - 3072x3072 (ultra high DPI)</li>
+                <li><strong>adaptive-icon.png</strong> - 1024x1024 (Android adaptive)</li>
+                <li><strong>splash-icon.png</strong> - 200x200 (splash screen)</li>
+                <li><strong>splash-icon@2x.png</strong> - 400x400 (high DPI splash)</li>
+                <li><strong>splash-icon@3x.png</strong> - 600x600 (ultra high DPI splash)</li>
+            </ul>
+        </div>
+        
+        <h3>Generate Assets:</h3>
+        <button class="download-btn" onclick="generateIcon(1024)">Generate icon.png (1024x1024)</button>
+        <button class="download-btn" onclick="generateIcon(2048)">Generate icon@2x.png (2048x2048)</button>
+        <button class="download-btn" onclick="generateIcon(3072)">Generate icon@3x.png (3072x3072)</button>
+        <button class="download-btn" onclick="generateSplash(200)">Generate splash-icon.png (200x200)</button>
+        <button class="download-btn" onclick="generateSplash(400)">Generate splash-icon@2x.png (400x400)</button>
+        <button class="download-btn" onclick="generateSplash(600)">Generate splash-icon@3x.png (600x600)</button>
+        
+        <div id="canvas-container"></div>
+    </div>
+
+    <script>
+        function generateIcon(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            // Create gradient background
+            const gradient = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, size/2);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+            
+            // Draw background circle
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.arc(size/2, size/2, size/2 - size/32, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Draw white border
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = size/32;
+            ctx.stroke();
+            
+            // Draw heart (simplified)
+            const heartSize = size * 0.15;
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            drawHeart(ctx, size/2, size/2 + size*0.2, heartSize);
+            
+            // Draw star (simplified)
+            const starSize = size * 0.12;
+            drawStar(ctx, size/2, size/2 - size*0.2, starSize);
+            
+            // Download
+            downloadCanvas(canvas, `icon-${size}x${size}.png`);
+        }
+        
+        function generateSplash(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            // Create light gradient background
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#f8f9fa');
+            gradient.addColorStop(0.5, '#e9ecef');
+            gradient.addColorStop(1, '#dee2e6');
+            
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, size, size);
+            
+            // Draw icon in center
+            const iconSize = size * 0.4;
+            const gradient2 = ctx.createRadialGradient(size/2, size/2, 0, size/2, size/2, iconSize);
+            gradient2.addColorStop(0, '#667eea');
+            gradient2.addColorStop(1, '#764ba2');
+            
+            ctx.fillStyle = gradient2;
+            ctx.beginPath();
+            ctx.arc(size/2, size/2, iconSize, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Draw heart and star
+            const heartSize = iconSize * 0.3;
+            const starSize = iconSize * 0.25;
+            
+            ctx.fillStyle = 'rgba(255,255,255,0.8)';
+            drawHeart(ctx, size/2, size/2 + iconSize*0.3, heartSize);
+            drawStar(ctx, size/2, size/2 - iconSize*0.3, starSize);
+            
+            // Download
+            downloadCanvas(canvas, `splash-icon-${size}x${size}.png`);
+        }
+        
+        function drawHeart(ctx, x, y, size) {
+            ctx.beginPath();
+            ctx.moveTo(x, y + size/4);
+            ctx.bezierCurveTo(x, y, x - size/2, y, x - size/2, y + size/4);
+            ctx.bezierCurveTo(x - size/2, y + size/2, x, y + size, x, y + size);
+            ctx.bezierCurveTo(x, y + size, x + size/2, y + size/2, x + size/2, y + size/4);
+            ctx.bezierCurveTo(x + size/2, y, x, y, x, y + size/4);
+            ctx.fill();
+        }
+        
+        function drawStar(ctx, x, y, size) {
+            const spikes = 5;
+            const outerRadius = size;
+            const innerRadius = size * 0.4;
+            
+            ctx.beginPath();
+            for (let i = 0; i < spikes * 2; i++) {
+                const angle = (i * Math.PI) / spikes;
+                const radius = i % 2 === 0 ? outerRadius : innerRadius;
+                const px = x + Math.cos(angle) * radius;
+                const py = y + Math.sin(angle) * radius;
+                
+                if (i === 0) {
+                    ctx.moveTo(px, py);
+                } else {
+                    ctx.lineTo(px, py);
+                }
+            }
+            ctx.closePath();
+            ctx.fill();
+        }
+        
+        function downloadCanvas(canvas, filename) {
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+    </script>
+</body>
+</html> 
